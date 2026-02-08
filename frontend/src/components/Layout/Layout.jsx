@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  Users, 
-  Shield, 
-  FileText, 
-  Settings, 
-  LogOut, 
-  Menu, 
+import {
+  LayoutDashboard,
+  Users,
+  Shield,
+  FileText,
+  Settings,
+  LogOut,
+  Menu,
   X,
   Sun,
   Moon,
@@ -72,7 +72,7 @@ const Sidebar = ({ isOpen, onClose, onExternalPageOpen }) => {
       // Map backend role names to display names
       const roleMapping = {
         'super_admin': 'Super Admin',
-        'admin': 'Admin', 
+        'admin': 'Admin',
         'manager': 'Manager',
         'user': 'User'
       };
@@ -88,6 +88,22 @@ const Sidebar = ({ isOpen, onClose, onExternalPageOpen }) => {
       ...prev,
       [pageId]: !prev[pageId]
     }));
+  };
+
+  // Get icon for a page based on its path or name
+  const getPageIcon = (page) => {
+    const path = formatUrl(page.url).toLowerCase();
+    const name = page.name?.toLowerCase() || '';
+    
+    // Map paths and names to icons
+    if (path.includes('dashboard') || name.includes('dashboard')) return LayoutDashboard;
+    if (path.includes('users') || path.includes('user') && !path.includes('pages')) return Users;
+    if (path.includes('roles') || path.includes('role')) return Shield;
+    if (path.includes('pages') || name.includes('pages')) return FileText;
+    if (path.includes('settings') || name.includes('setting')) return Settings;
+    
+    // Default to Globe for other internal pages
+    return Globe;
   };
 
   const fetchMyPages = useCallback(async () => {
@@ -132,12 +148,12 @@ const Sidebar = ({ isOpen, onClose, onExternalPageOpen }) => {
     <>
       {/* Overlay for mobile */}
       {isOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
           onClick={onClose}
         />
       )}
-      
+
       {/* Sidebar */}
       <div className={`
         fixed left-0 top-0 h-full w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 z-50 transform transition-transform duration-300 ease-in-out
@@ -200,162 +216,155 @@ const Sidebar = ({ isOpen, onClose, onExternalPageOpen }) => {
               <div className="px-4 py-3 text-sm text-gray-400 dark:text-gray-500 bg-gray-50 dark:bg-gray-800 rounded-lg">No pages assigned</div>
             ) : (
               <ul className={`space-y-1 overflow-y-auto ${myPages.length > 10 ? 'max-h-[400px]' : 'max-h-none'} scrollbar-hide`}>
-  {myPages
-    .filter(p => {
-      const excludedPages = ['Activity Logs', 'Company Website', 'Documentation', 'Help Center'];
-      return !excludedPages.includes(p.name);
-    })
-    .map((p) => {
-      const isExternal = !!p.is_external || (typeof p.url === 'string' && (p.url.startsWith('http://') || p.url.startsWith('https://')));
-      const href = formatUrl(p.url);
-      const pageActive = isActive(href);
-      const hasChildren = p.children && p.children.length > 0;
-      const isExpanded = expandedMenus[p.id];
+                {myPages
+                  .filter(p => {
+                    const excludedPages = ['Activity Logs', 'Company Website', 'Documentation', 'Help Center'];
+                    return !excludedPages.includes(p.name);
+                  })
+                  .map((p) => {
+                    const isExternal = !!p.is_external || (typeof p.url === 'string' && (p.url.startsWith('http://') || p.url.startsWith('https://')));
+                    const href = formatUrl(p.url);
+                    const pageActive = isActive(href);
+                    const hasChildren = p.children && p.children.length > 0;
+                    const isExpanded = expandedMenus[p.id];
 
-      return (
-        <li key={p.id}>
-          {/* Main menu item */}
-          <div className="flex items-center">
-            {hasChildren && (
-              <button
-                onClick={() => toggleMenu(p.id)}
-                className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded mr-1 transition-colors"
-              >
-                {isExpanded ? (
-                  <ChevronDown className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                ) : (
-                  <ChevronRight className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                )}
-              </button>
-            )}
-            
-            {isExternal ? (
-              <button
-                onClick={() => onExternalPageOpen(p.name, href)}
-                className={`flex items-center gap-3 w-full px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 text-left transition-all duration-200 hover:translate-x-1 group ${!hasChildren ? 'ml-0' : ''}`}
-              >
-                <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors" />
-                <span className="truncate">{p.name}</span>
-              </button>
-            ) : (
-              <Link
-                to={href}
-                onClick={onClose}
-                className={`flex items-center gap-3 flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  pageActive
-                    ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300 border-l-4 border-primary-600'
-                    : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 hover:translate-x-1'
-                }`}
-              >
-                <Globe className={`h-4 w-4 ${pageActive ? 'text-primary-600 dark:text-primary-400' : 'text-gray-400'}`} />
-                <span className="truncate">{p.name}</span>
-              </Link>
-            )}
-          </div>
+                    return (
+                      <li key={p.id}>
+                        {/* Main menu item */}
+                        <div className="flex items-center">
+                          {hasChildren && (
+                            <button
+                              onClick={() => toggleMenu(p.id)}
+                              className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded mr-1 transition-colors"
+                            >
+                              {isExpanded ? (
+                                <ChevronDown className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                              ) : (
+                                <ChevronRight className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                              )}
+                            </button>
+                          )}
 
-          {/* Submenu items */}
-          {hasChildren && isExpanded && (
-            <ul className="ml-8 mt-1 space-y-1 border-l-2 border-gray-200 dark:border-gray-700 pl-2">
-              {p.children.map((child) => {
-                const childExternal = !!child.is_external || (typeof child.url === 'string' && (child.url.startsWith('http://') || child.url.startsWith('https://')));
-                const childHref = formatUrl(child.url);
-                const childActive = isActive(childHref);
+                          {isExternal ? (
+                            <button
+                              onClick={() => onExternalPageOpen(p.name, href)}
+                              className={`flex items-center gap-3 w-full px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 text-left transition-all duration-200 hover:translate-x-1 group ${!hasChildren ? 'ml-0' : ''}`}
+                            >
+                              <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors" />
+                              <span className="truncate">{p.name}</span>
+                            </button>
+                          ) : (() => {
+                            const PageIcon = getPageIcon(p);
+                            return (
+                              <Link
+                                to={href}
+                                onClick={onClose}
+                                className={`flex items-center gap-3 flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${pageActive
+                                    ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300 border-l-4 border-primary-600'
+                                    : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 hover:translate-x-1'
+                                  }`}
+                              >
+                                <PageIcon className={`h-4 w-4 ${pageActive ? 'text-primary-600 dark:text-primary-400' : 'text-gray-400'}`} />
+                                <span className="truncate">{p.name}</span>
+                              </Link>
+                            );
+                          })()}
+                        </div>
 
-                return (
-                  <li key={child.id}>
-                    {childExternal ? (
-                      <button
-                        onClick={() => onExternalPageOpen(child.name, childHref)}
-                        className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 text-left transition-all duration-200 hover:translate-x-1 group"
-                      >
-                        <span className="text-gray-400">↳</span>
-                        <ExternalLink className="h-3 w-3 text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors" />
-                        <span className="truncate">{child.name}</span>
-                      </button>
-                    ) : (
-                      <Link
-                        to={childHref}
-                        onClick={onClose}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 ${
-                          childActive
-                            ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
-                            : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 hover:translate-x-1'
-                        }`}
-                      >
-                        <span className="text-gray-400">↳</span>
-                        <Globe className={`h-3 w-3 ${childActive ? 'text-primary-600 dark:text-primary-400' : 'text-gray-400'}`} />
-                        <span className="truncate">{child.name}</span>
-                      </Link>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </li>
-      );
-    })}
-</ul>
+                        {/* Submenu items */}
+                        {hasChildren && isExpanded && (
+                          <ul className="ml-8 mt-1 space-y-1 border-l-2 border-gray-200 dark:border-gray-700 pl-2">
+                            {p.children.map((child) => {
+                              const childExternal = !!child.is_external || (typeof child.url === 'string' && (child.url.startsWith('http://') || child.url.startsWith('https://')));
+                              const childHref = formatUrl(child.url);
+                              const childActive = isActive(childHref);
+
+                              return (
+                                <li key={child.id}>
+                                  {childExternal ? (
+                                    <button
+                                      onClick={() => onExternalPageOpen(child.name, childHref)}
+                                      className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 text-left transition-all duration-200 hover:translate-x-1 group"
+                                    >
+                                      <span className="text-gray-400">↳</span>
+                                      <ExternalLink className="h-3 w-3 text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors" />
+                                      <span className="truncate">{child.name}</span>
+                                    </button>
+                                  ) : (() => {
+                                    const ChildPageIcon = getPageIcon(child);
+                                    return (
+                                      <Link
+                                        to={childHref}
+                                        onClick={onClose}
+                                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 ${childActive
+                                            ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
+                                            : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 hover:translate-x-1'
+                                          }`}
+                                      >
+                                        <span className="text-gray-400">↳</span>
+                                        <ChildPageIcon className={`h-3 w-3 ${childActive ? 'text-primary-600 dark:text-primary-400' : 'text-gray-400'}`} />
+                                        <span className="truncate">{child.name}</span>
+                                      </Link>
+                                    );
+                                  })()}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
+              </ul>
             )}
           </div>
         </nav>
 
         {/* User section */}
-       <div className="border-t border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-900/50">
-  <div className="flex flex-col gap-3">
-    
-    {/* Row 1 — User Info */}
-    <div className="flex items-center justify-between p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition-all duration-300">
-  {/* Avatar + Info */}
-  <div className="flex items-center gap-3 min-w-0">
-    <div className="w-10 h-10 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900 dark:to-primary-800 rounded-full flex items-center justify-center shadow-sm flex-shrink-0">
-      <User className="h-6 w-6 text-primary-600 dark:text-primary-400" />
-    </div>
+        <div className="border-t border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-900/50">
+          <div className="flex flex-col gap-3">
 
-    <div className="flex-1 min-w-0">
-      <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
-        {user?.username}
-      </p>
-      <p className="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">
-        {user?.roles?.[0]
-          ? (typeof user.roles[0] === 'string'
-              ? user.roles[0]
-                  .replace('_', ' ')
-                  .replace(/\b\w/g, l => l.toUpperCase())
-              : user.roles[0].name)
-          : 'User'}
-      </p>
-    </div>
-  </div>
+            {/* Row 1 — User Info */}
+            <div className="flex items-center justify-between p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition-all duration-300">
+              {/* Avatar + Info */}
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900 dark:to-primary-800 rounded-full flex items-center justify-center shadow-sm flex-shrink-0">
+                  <User className="h-6 w-6 text-primary-600 dark:text-primary-400" />
+                </div>
 
-  {/* Logout Button */}
-  <button
-  onClick={handleLogout}
-  className="group relative flex items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 rounded-lg border border-transparent hover:border-red-200 dark:hover:border-red-800 transition-all duration-200"
->
-  <LogOut className="h-5 w-5" />
-  
-  {/* Text only visible on hover */}
-  <span className="absolute left-1/2 top-full mt-1 -translate-x-1/2 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-md px-2 py-1 opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap shadow-sm">
-    Log out
-  </span>
-</button>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                    {user?.username}
+                  </p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">
+                    {user?.roles?.[0]
+                      ? (typeof user.roles[0] === 'string'
+                        ? user.roles[0]
+                          .replace('_', ' ')
+                          .replace(/\b\w/g, l => l.toUpperCase())
+                        : user.roles[0].name)
+                      : 'User'}
+                  </p>
+                </div>
+              </div>
 
-</div>
+              {/* Logout Button */}
+              <button
+                onClick={handleLogout}
+                className="group relative flex items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 rounded-lg border border-transparent hover:border-red-200 dark:hover:border-red-800 transition-all duration-200"
+              >
+                <LogOut className="h-5 w-5" />
 
+                {/* Text only visible on hover */}
+                <span className="absolute left-1/2 top-full mt-1 -translate-x-1/2 text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-md px-2 py-1 opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap shadow-sm">
+                  Log out
+                </span>
+              </button>
 
-    {/* Row 2 — Logout Button */}
-    {/* <button
-      onClick={handleLogout}
-      className="flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 rounded-xl transition-all duration-200 border border-transparent hover:border-red-200 dark:hover:border-red-800"
-    >
-      <LogOut className="h-5 w-5" />
-      Sign out
-    </button> */}
+            </div>
 
-  </div>
-</div>
-
+          </div>
+        </div>
       </div>
     </>
   );
@@ -375,17 +384,17 @@ const Header = ({ onMenuClick }) => {
           >
             <Menu className="h-6 w-6" />
           </button>
-          
+
           <div>
             <h1 className="text-xl font-bold text-gray-900 dark:text-white">
               Welcome back, <span className="text-primary-600 dark:text-primary-400">{user?.username}</span>!
             </h1>
             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mt-0.5">
-              {new Date().toLocaleDateString('en-US', { 
-                weekday: 'long', 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
+              {new Date().toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
               })}
             </p>
           </div>
@@ -442,15 +451,15 @@ const Layout = ({ children }) => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Sidebar 
-        isOpen={sidebarOpen} 
+      <Sidebar
+        isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onExternalPageOpen={handleExternalPageOpen}
       />
-      
+
       <div className="lg:pl-64 flex flex-col flex-1">
         <Header onMenuClick={() => setSidebarOpen(true)} />
-        
+
         <main className="p-6 flex-1">
           {children}
         </main>

@@ -29,6 +29,7 @@ const RoleModal = ({ isOpen, onClose, role, pages, onSave }) => {
   const [loading, setLoading] = useState(false);
   const [loadingOrder, setLoadingOrder] = useState(false);
   const [errors, setErrors] = useState({});
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   useEffect(() => {
     const loadRolePageOrder = async () => {
@@ -46,6 +47,7 @@ const RoleModal = ({ isOpen, onClose, role, pages, onSave }) => {
             page_ids: role.page_ids || [],
             pagesWithOrder: pageOrder,
           });
+          setIsDataLoaded(true);
         } catch (error) {
           console.error('❌ Failed to load role page order:', error);
           setFormData({
@@ -54,24 +56,38 @@ const RoleModal = ({ isOpen, onClose, role, pages, onSave }) => {
             page_ids: role.page_ids || [],
             pagesWithOrder: [],
           });
+          setIsDataLoaded(true);
         } finally {
           setLoadingOrder(false);
         }
       } else {
+        // Creating new role
         setFormData({
           name: "",
           description: "",
           page_ids: [],
           pagesWithOrder: [],
         });
+        setIsDataLoaded(true);
+        setLoadingOrder(false);
       }
       setErrors({});
     };
     
-    if (isOpen) {
+    if (isOpen && !isDataLoaded) {
+      // Only load data when modal opens and data hasn't been loaded yet
       loadRolePageOrder();
+    } else if (!isOpen) {
+      // Reset everything when modal closes
+      setIsDataLoaded(false);
+      setFormData({
+        name: "",
+        description: "",
+        page_ids: [],
+        pagesWithOrder: [],
+      });
     }
-  }, [role, isOpen]);
+  }, [isOpen, isDataLoaded, role?.id]);
 
   const validateForm = () => {
     const newErrors = {};
